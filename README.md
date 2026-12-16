@@ -20,7 +20,7 @@ Lean formalization of the theorem that every sufficiently large natural number i
 | `ShortSideProgressions`, `ShortSideBilinearPhase` | The short-side estimate for the factor-pair phase, with the inverse phase and reciprocal weight included, and an explicit $n^{3/4}$ upper bound for the dyadic contribution under the short-side cutoffs. |
 | `ReverseFactorPair`, `ReverseCorrelationBound` | The exact phase and weighted interval correlation for completion in the second variable. |
 | `CoprimeIntervalSum`, `CoprimeInverseWeight`, `MiddleRangePower` | Removal of coprimality restrictions with exact rescaled endpoints, and sufficient scale inequalities for a power saving in the prime average. |
-| `HalfWeightDiagonal` | A bound of $	au(q)sqrt r$ for the normalized diagonal sum at modulus $qr$, used for the large-residual-factor tail. |
+| `HalfWeightDiagonal` | A bound of $\tau(q)\sqrt r$ for the normalized diagonal sum at modulus $qr$, used for the large-residual-factor tail. |
 
 Formalization of the target theorem is in progress. The fixed-form route still needs a lower bound for the genus main term and a power saving for the error in the representation count. The official Left to Solve checker has yet to accept the target. [Moroz's fixed-form proof](https://www.numdam.org/book-part/AST_1992__209__275_0/) · [Iwaniec's coefficient estimate](https://doi.org/10.1007/BF01389423) · [Blomer's ternary estimates](https://www.impan.pl/shop/en/publication/transaction/download/product/83021)
 
