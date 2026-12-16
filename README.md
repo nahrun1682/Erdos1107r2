@@ -1,0 +1,29 @@
+# Erdős Problem #1107 — r = 2
+
+Lean formalization of the theorem that every sufficiently large natural number is a sum of at most three 2-powerful numbers. The target is `Erdos1107.erdos_1107.variants.two`. [Left to Solve target](https://lefttosolve.com/p/Erdos1107.erdos_1107.variants.two)
+
+## First checkpoint
+
+| Lean modules | Verified result |
+| --- | --- |
+| `LocalDensity`, `SplitOddDensity` | Lower bounds for finite local representation densities at 2 and 5 for the fixed forms. |
+| `SphereReduction` | A reduction of the two fixed-form cases to three squares with one coordinate divisible by 25. |
+| `SalieSum`, `OddSalieSum`, `SalieJacobi`, `SalieRootFactors`, `GaussQuadPinned`, `SalieDiagonal` | Exact diagonal Salié formula for every odd modulus coprime to the diagonal argument, with the sum indexed by ordered coprime factor pairs. |
+| `InverseSumCompletion` | A logarithmic loss for finite Fourier completion of interval inverse sums given a bound for the complete nonzero frequencies. |
+| `PrimeAverageCauchy` | The Cauchy–Schwarz bound that reduces the squared prime average to equal-prime and distinct-prime correlations. |
+
+The main theorem remains open in this repository. The fixed-form route still needs a lower bound for the genus main term and a power saving for the error in the representation count. The official Left to Solve checker has yet to accept the target. [Moroz's fixed-form proof](https://www.numdam.org/book-part/AST_1992__209__275_0/) · [Iwaniec's coefficient estimate](https://doi.org/10.1007/BF01389423) · [Blomer's ternary estimates](https://www.impan.pl/shop/en/publication/transaction/download/product/83021)
+
+## Reproduce the checks
+
+Use Formal Conjectures at commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53` with its dependencies built or cached. It uses Lean `v4.33.1` and Mathlib commit `0df444a360eaa60ab8c11dca51a86af692955474`. Run the following from this repository in Linux or WSL. [Pinned Formal Conjectures checkout](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53)
+
+```sh
+bash check.sh /path/to/formal-conjectures
+```
+
+The script compiles the modules in dependency order and prints the axiom dependencies of the highlighted declarations.
+
+## Attribution
+
+`proofs/GaussQuadPinned.lean` adapts Gauss's sign theorem from Peter W. Murphy under the [Apache 2.0 license](licenses/GaussQuadPinned-LICENSE). [Pinned upstream proof](https://github.com/DrMurphyIsIn/real-dirichlet-dbn-lean/blob/41672de34fc7c4aab157ec5f0b5962c18e29227e/lean/gauss/GaussQuad.lean)

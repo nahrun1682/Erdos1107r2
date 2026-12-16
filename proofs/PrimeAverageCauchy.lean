@@ -1,0 +1,126 @@
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Data.Complex.BigOperators
+import Mathlib.Tactic.Ring
+
+namespace Erdos1107Research
+
+open scoped BigOperators ComplexConjugate
+
+/-- The correlation of the two inverse-phase rows indexed by a pair of
+averaging primes. The summation index can be a product of two dyadic intervals. -/
+noncomputable def rowCorrelation {α β : Type*} (S : Finset β) (K : α → β → ℂ) (p q : α) : ℂ :=
+  ∑ s ∈ S, K p s * conj (K q s)
+
+/-- Cauchy-Schwarz for the modulus average. The row phases absorb the absolute
+values before Cauchy-Schwarz, leaving ordinary pair correlations to estimate. -/
+theorem sum_norm_rows_sq_le_sum_correlations {α β : Type*}
+    (P : Finset α) (S : Finset β) (K : α → β → ℂ) :
+    (∑ p ∈ P, ‖∑ s ∈ S, K p s‖) ^ 2 ≤
+      (S.card : ℝ) * ∑ p ∈ P, ∑ q ∈ P, ‖rowCorrelation S K p q‖ := by
+  classical
+  let R (p : α) := ∑ s ∈ S, K p s
+  let γ (p : α) := if R p = 0 then 0 else conj (R p) / (‖R p‖ : ℂ)
+  let v (s : β) := ∑ p ∈ P, γ p * K p s
+  have hγ (p : α) : ‖γ p‖ ≤ 1 := by
+    by_cases hp : R p = 0
+    · simp [γ, hp]
+    · have hpos : 0 < ‖R p‖ := norm_pos_iff.mpr hp
+      simp [γ, hp, hpos.ne']
+  have halign (p : α) : γ p * R p = (‖R p‖ : ℂ) := by
+    by_cases hp : R p = 0
+    · simp [γ, hp]
+    · have hpos : 0 < ‖R p‖ := norm_pos_iff.mpr hp
+      have hn : (‖R p‖ : ℂ) ≠ 0 := by exact_mod_cast hpos.ne'
+      simp only [γ, hp, if_false]
+      rw [div_mul_eq_mul_div, mul_comm (conj (R p)) (R p), Complex.mul_conj,
+        Complex.normSq_eq_norm_sq, Complex.ofReal_pow, pow_two, mul_div_cancel_right₀ _ hn]
+  have hswap : (∑ p ∈ P, (‖R p‖ : ℂ)) = ∑ s ∈ S, v s := by
+    simp only [← halign, R, v, Finset.mul_sum]
+    rw [Finset.sum_comm]
+  have hre : (∑ p ∈ P, ‖R p‖) = ∑ s ∈ S, (v s).re := by
+    simpa only [Complex.re_sum, Complex.ofReal_re] using congrArg Complex.re hswap
+  have hcorr : (↑(∑ s ∈ S, ‖v s‖ ^ 2) : ℂ) =
+      ∑ p ∈ P, ∑ q ∈ P, γ p * conj (γ q) * rowCorrelation S K p q := by
+    calc
+      _ = ∑ s ∈ S, v s * conj (v s) := by simp [Complex.mul_conj, Complex.normSq_eq_norm_sq]
+      _ = ∑ s ∈ S, ∑ p ∈ P, ∑ q ∈ P, γ p * conj (γ q) * (K p s * conj (K q s)) := by
+        apply Finset.sum_congr rfl
+        intro s _
+        simp only [v, map_sum, map_mul]
+        rw [Finset.sum_mul]
+        simp only [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro p _
+        apply Finset.sum_congr rfl
+        intro q _
+        ring
+      _ = _ := by
+        simp only [rowCorrelation, Finset.mul_sum]
+        rw [Finset.sum_comm]
+        apply Finset.sum_congr rfl
+        intro p _
+        rw [Finset.sum_comm]
+  have hnormsum : (∑ s ∈ S, ‖v s‖ ^ 2) ≤ ∑ p ∈ P, ∑ q ∈ P, ‖rowCorrelation S K p q‖ := by
+    have hn : 0 ≤ ∑ s ∈ S, ‖v s‖ ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
+    calc
+      _ = ‖(↑(∑ s ∈ S, ‖v s‖ ^ 2) : ℂ)‖ := by rw [Complex.norm_real, Real.norm_of_nonneg hn]
+      _ = _ := congrArg norm hcorr
+      _ ≤ ∑ p ∈ P, ‖∑ q ∈ P, γ p * conj (γ q) * rowCorrelation S K p q‖ := norm_sum_le _ _
+      _ ≤ _ := by
+        apply Finset.sum_le_sum
+        intro p _
+        refine (norm_sum_le _ _).trans ?_
+        apply Finset.sum_le_sum
+        intro q _
+        rw [norm_mul, norm_mul, Complex.norm_conj]
+        have hprod : ‖γ p‖ * ‖γ q‖ ≤ 1 := by
+          simpa only [one_mul] using mul_le_mul (hγ p) (hγ q) (norm_nonneg _) zero_le_one
+        simpa only [one_mul] using mul_le_mul_of_nonneg_right hprod (norm_nonneg _)
+  change (∑ p ∈ P, ‖R p‖) ^ 2 ≤ _
+  rw [hre]
+  calc
+    _ ≤ (S.card : ℝ) * ∑ s ∈ S, (v s).re ^ 2 := by
+      simpa only [one_mul, one_pow, Finset.sum_const, nsmul_eq_mul, mul_one] using
+        Finset.sum_mul_sq_le_sq_mul_sq S (fun _ => (1 : ℝ)) (fun s => (v s).re)
+    _ ≤ (S.card : ℝ) * ∑ s ∈ S, ‖v s‖ ^ 2 := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply Finset.sum_le_sum
+      intro s _
+      rw [← sq_abs (v s).re]
+      exact pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_re_le_norm _) _
+    _ ≤ _ := mul_le_mul_of_nonneg_left hnormsum (by positivity)
+
+#print axioms sum_norm_rows_sq_le_sum_correlations
+
+/-- Separating the equal-prime correlations leaves the part of the squared
+average to which the incomplete Kloosterman estimate is applied. -/
+theorem sum_norm_rows_sq_le_offdiag {α β : Type*} [DecidableEq α]
+    (P : Finset α) (S : Finset β) (K : α → β → ℂ)
+    (hK : ∀ p ∈ P, ∀ s ∈ S, ‖K p s‖ ≤ 1) :
+    (∑ p ∈ P, ‖∑ s ∈ S, K p s‖) ^ 2 ≤
+      (S.card : ℝ) * ((P.card : ℝ) * S.card +
+        ∑ p ∈ P, ∑ q ∈ P.erase p, ‖rowCorrelation S K p q‖) := by
+  refine (sum_norm_rows_sq_le_sum_correlations P S K).trans ?_
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  have hdiag (p : α) (hp : p ∈ P) : ‖rowCorrelation S K p p‖ ≤ (S.card : ℝ) := by
+    unfold rowCorrelation
+    refine (norm_sum_le _ _).trans ?_
+    calc
+      _ ≤ ∑ s ∈ S, (1 : ℝ) := by
+        apply Finset.sum_le_sum
+        intro s hs
+        rw [norm_mul, Complex.norm_conj]
+        simpa only [one_mul] using mul_le_mul (hK p hp s hs) (hK p hp s hs) (norm_nonneg _) zero_le_one
+      _ = _ := by simp
+  calc
+    _ ≤ ∑ p ∈ P, ((S.card : ℝ) + ∑ q ∈ P.erase p, ‖rowCorrelation S K p q‖) := by
+      apply Finset.sum_le_sum
+      intro p hp
+      rw [← Finset.sum_erase_add _ _ hp, add_comm (S.card : ℝ)]
+      exact add_le_add (le_refl _) (hdiag p hp)
+    _ = _ := by simp only [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
+
+#print axioms sum_norm_rows_sq_le_offdiag
+
+end Erdos1107Research
