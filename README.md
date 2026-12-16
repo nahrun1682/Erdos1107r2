@@ -17,6 +17,7 @@ Lean formalization of the theorem that every sufficiently large natural number i
 | `RamanujanMean`, `BilinearCorrelationBound` | The exact Möbius formula for the complete mean and an explicit incomplete correlation bound including that mean and the reciprocal weight. |
 | `CorrelationFrequencyGCD`, `BilinearPrimeRows`, `ReverseCorrelationPhase` | The gcd bound and full interval estimate for the first completion, and the common-modulus frequency identity for the second. |
 | `JacobiFourierCRT`, `JacobiProgression` | Square-root Fourier bounds and vanishing mean for Jacobi symbols at odd squarefree moduli, and the resulting logarithmic bound for incomplete sums in coprime progressions. |
+| `ShortSideProgressions`, `ShortSideBilinearPhase` | The short-side estimate for the factor-pair phase, with the inverse phase and reciprocal weight included, and an explicit $n^{3/4}$ upper bound for the dyadic contribution under the short-side cutoffs. |
 
 Formalization of the target theorem is in progress. The fixed-form route still needs a lower bound for the genus main term and a power saving for the error in the representation count. The official Left to Solve checker has yet to accept the target. [Moroz's fixed-form proof](https://www.numdam.org/book-part/AST_1992__209__275_0/) · [Iwaniec's coefficient estimate](https://doi.org/10.1007/BF01389423) · [Blomer's ternary estimates](https://www.impan.pl/shop/en/publication/transaction/download/product/83021)
 
