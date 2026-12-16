@@ -146,7 +146,7 @@ def signedCrtRoot (q a b : ℕ) (hab : a.Coprime b) : ZMod q :=
   (b : ZMod q) * ((↑(ZMod.unitOfCoprime b hab.symm)⁻¹ : ZMod a).val : ℕ) -
     (a : ZMod q) * ((↑(ZMod.unitOfCoprime a hab)⁻¹ : ZMod b).val : ℕ)
 
-private lemma signedCrtRoot_spec {q a b : ℕ} [NeZero q]
+lemma signedCrtRoot_spec {q a b : ℕ} [NeZero q]
     (hab : a.Coprime b) (h : a * b = q) :
     (signedCrtRoot q a b hab) ^ 2 = 1 ∧
       ((signedCrtRoot q a b hab).val : ZMod a) = 1 ∧

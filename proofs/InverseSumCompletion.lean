@@ -110,7 +110,7 @@ noncomputable def inversePhase {q : ℕ} [NeZero q] (m x : ZMod q) : ℂ := by
 noncomputable def completeKloosterman {q : ℕ} [NeZero q] (m d : ZMod q) : ℂ :=
   ∑ u : (ZMod q)ˣ, ZMod.stdAddChar (m * (↑u⁻¹ : ZMod q) + d * (u : ZMod q))
 
-private theorem inversePhase_unit {q : ℕ} [NeZero q] (m : ZMod q) (u : (ZMod q)ˣ) :
+theorem inversePhase_unit {q : ℕ} [NeZero q] (m : ZMod q) (u : (ZMod q)ˣ) :
     inversePhase m (u : ZMod q) = ZMod.stdAddChar (m * (↑u⁻¹ : ZMod q)) := by
   classical
   unfold inversePhase

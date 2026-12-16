@@ -17,7 +17,8 @@ lake env bash -eu -c '
   export LEAN_PATH="$build:${LEAN_PATH:-}"
   for module in LocalDensity SplitOddDensity SphereReduction SalieSum OddSalieSum \
       SalieRootFactors GaussQuadPinned SalieJacobi SalieDiagonal InverseSumCompletion \
-      PrimeAverageCauchy InverseSumCRT HalfWeightInverseSum; do
+      PrimeAverageCauchy InverseSumCRT HalfWeightInverseSum HalfWeightDiagonal BilinearInversePhase \
+      FactorPairReciprocity PrimeCorrelationCompletion; do
     lean -j1 --root="$src" -o "$build/$module.olean" "$src/$module.lean"
   done
 ' check.sh "$src" "$build"

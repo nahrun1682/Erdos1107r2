@@ -12,6 +12,7 @@ Lean formalization of the theorem that every sufficiently large natural number i
 | `InverseSumCompletion` | A logarithmic loss for finite Fourier completion of interval inverse sums given a bound for the complete nonzero frequencies. |
 | `PrimeAverageCauchy` | The Cauchy–Schwarz bound that reduces the squared prime average to equal-prime and distinct-prime correlations. |
 | `InverseSumCRT`, `HalfWeightInverseSum` | The coprime factorization of a half-integral-weight Kloosterman sum into its odd-modulus Salié factor and its factor at the modulus divisible by four. |
+| `HalfWeightDiagonal`, `BilinearInversePhase`, `FactorPairReciprocity`, `PrimeCorrelationCompletion` | An exact expansion of the diagonal sum over coprime factor pairs, a reciprocity identity that isolates an inverse phase, and logarithmic Fourier completion for correlations between two dilations. |
 
 Formalization of the target theorem is in progress. The fixed-form route still needs a lower bound for the genus main term and a power saving for the error in the representation count. The official Left to Solve checker has yet to accept the target. [Moroz's fixed-form proof](https://www.numdam.org/book-part/AST_1992__209__275_0/) · [Iwaniec's coefficient estimate](https://doi.org/10.1007/BF01389423) · [Blomer's ternary estimates](https://www.impan.pl/shop/en/publication/transaction/download/product/83021)
 
