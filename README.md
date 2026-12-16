@@ -13,6 +13,7 @@ Lean formalization of the theorem that every sufficiently large natural number i
 | `PrimeAverageCauchy` | The Cauchy–Schwarz bound that reduces the squared prime average to equal-prime and distinct-prime correlations. |
 | `InverseSumCRT`, `HalfWeightInverseSum` | The coprime factorization of a half-integral-weight Kloosterman sum into its odd-modulus Salié factor and its factor at the modulus divisible by four. |
 | `HalfWeightDiagonal`, `BilinearInversePhase`, `FactorPairReciprocity`, `PrimeCorrelationCompletion` | An exact expansion of the diagonal sum over coprime factor pairs, a reciprocity identity that isolates an inverse phase, and logarithmic Fourier completion for correlations between two dilations. |
+| `KloostermanCompletionBound`, `SmoothInverseWeight` | A concrete $q^{3/4}$ bound with a gcd factor and a logarithmic loss for incomplete correlations after subtracting the complete mean, and partial summation for the smooth inverse weight. |
 
 Formalization of the target theorem is in progress. The fixed-form route still needs a lower bound for the genus main term and a power saving for the error in the representation count. The official Left to Solve checker has yet to accept the target. [Moroz's fixed-form proof](https://www.numdam.org/book-part/AST_1992__209__275_0/) · [Iwaniec's coefficient estimate](https://doi.org/10.1007/BF01389423) · [Blomer's ternary estimates](https://www.impan.pl/shop/en/publication/transaction/download/product/83021)
 
@@ -29,3 +30,5 @@ The script compiles the modules in dependency order and prints the axiom depende
 ## Attribution
 
 `proofs/GaussQuadPinned.lean` adapts Gauss's sign theorem from Peter W. Murphy under the [Apache 2.0 license](licenses/GaussQuadPinned-LICENSE). [Pinned upstream proof](https://github.com/DrMurphyIsIn/real-dirichlet-dbn-lean/blob/41672de34fc7c4aab157ec5f0b5962c18e29227e/lean/gauss/GaussQuad.lean)
+
+`proofs/TaylorKloosterman.lean` adapts the all-modulus Kloosterman bound from `batchatco/omega27-lean` under the [Apache 2.0 license](licenses/TaylorKloosterman-LICENSE). [Pinned upstream proof](https://github.com/batchatco/omega27-lean/blob/fe694c79d25061596ea3983e8c3f3710e2e6bdc9/lean/KloostermanFourthMoment.lean)

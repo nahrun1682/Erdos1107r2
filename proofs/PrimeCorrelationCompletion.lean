@@ -37,6 +37,32 @@ theorem incomplete_inverse_correlation_le_log {q : ℕ} [NeZero q]
   simp only [inversePhase_dilation_correlation]
   exact incompleteInverse_le_log X _ B hB hK
 
+/-- The same estimate on a dyadic subinterval, obtained from the two prefix
+sums with their complete means removed. -/
+theorem incomplete_inverse_correlation_Ico_le_log {q : ℕ} [NeZero q]
+    (L U : ℕ) (hLU : L ≤ U) (c : ZMod q) (p₁ p₂ : (ZMod q)ˣ) (B : ℝ) (hB : 0 ≤ B)
+    (hK : ∀ k : ZMod q, k ≠ 0 →
+      ‖completeKloosterman (inverseCorrelationFrequency c p₁ p₂) (-k)‖ ≤ B) :
+    ‖(∑ x ∈ Finset.Ico L U,
+        inversePhase c ((x : ZMod q) * (p₁ : ZMod q)) *
+          conj (inversePhase c ((x : ZMod q) * (p₂ : ZMod q)))) -
+      ((U - L : ℕ) : ℂ) / q * completeKloosterman (inverseCorrelationFrequency c p₁ p₂) 0‖
+        ≤ 2 * (B * (1 + Real.log q)) := by
+  let F (x : ℕ) := inversePhase c ((x : ZMod q) * (p₁ : ZMod q)) *
+      conj (inversePhase c ((x : ZMod q) * (p₂ : ZMod q)))
+  let M := completeKloosterman (inverseCorrelationFrequency c p₁ p₂) 0
+  let R (X : ℕ) := (∑ x ∈ Finset.range X, F x) - (X : ℂ) / q * M
+  have hbound (X : ℕ) : ‖R X‖ ≤ B * (1 + Real.log q) :=
+    incomplete_inverse_correlation_le_log X c p₁ p₂ B hB hK
+  change ‖(∑ x ∈ Finset.Ico L U, F x) - ((U - L : ℕ) : ℂ) / q * M‖ ≤ _
+  rw [Finset.sum_Ico_eq_sub _ hLU, Nat.cast_sub hLU]
+  calc
+    _ = ‖R U - R L‖ := by congr 1; unfold R; ring
+    _ ≤ ‖R U‖ + ‖R L‖ := norm_sub_le _ _
+    _ ≤ B * (1 + Real.log q) + B * (1 + Real.log q) := add_le_add (hbound U) (hbound L)
+    _ = _ := by ring
+
 #print axioms incomplete_inverse_correlation_le_log
+#print axioms incomplete_inverse_correlation_Ico_le_log
 
 end Erdos1107Research

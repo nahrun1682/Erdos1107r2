@@ -18,7 +18,8 @@ lake env bash -eu -c '
   for module in LocalDensity SplitOddDensity SphereReduction SalieSum OddSalieSum \
       SalieRootFactors GaussQuadPinned SalieJacobi SalieDiagonal InverseSumCompletion \
       PrimeAverageCauchy InverseSumCRT HalfWeightInverseSum HalfWeightDiagonal BilinearInversePhase \
-      FactorPairReciprocity PrimeCorrelationCompletion; do
+      FactorPairReciprocity PrimeCorrelationCompletion TaylorKloosterman KloostermanCompletionBound \
+      SmoothInverseWeight; do
     lean -j1 --root="$src" -o "$build/$module.olean" "$src/$module.lean"
   done
 ' check.sh "$src" "$build"
