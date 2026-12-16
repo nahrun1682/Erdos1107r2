@@ -2,7 +2,7 @@
 
 Lean formalization of the theorem that every sufficiently large natural number is a sum of at most three 2-powerful numbers. The target is `Erdos1107.erdos_1107.variants.two`. [Left to Solve target](https://lefttosolve.com/p/Erdos1107.erdos_1107.variants.two)
 
-## First checkpoint
+## Verified Lean checkpoints
 
 | Lean modules | Verified result |
 | --- | --- |
@@ -11,8 +11,9 @@ Lean formalization of the theorem that every sufficiently large natural number i
 | `SalieSum`, `OddSalieSum`, `SalieJacobi`, `SalieRootFactors`, `GaussQuadPinned`, `SalieDiagonal` | Exact diagonal Salié formula for every odd modulus coprime to the diagonal argument, with the sum indexed by ordered coprime factor pairs. |
 | `InverseSumCompletion` | A logarithmic loss for finite Fourier completion of interval inverse sums given a bound for the complete nonzero frequencies. |
 | `PrimeAverageCauchy` | The Cauchy–Schwarz bound that reduces the squared prime average to equal-prime and distinct-prime correlations. |
+| `InverseSumCRT`, `HalfWeightInverseSum` | The coprime factorization of a half-integral-weight Kloosterman sum into its odd-modulus Salié factor and its factor at the modulus divisible by four. |
 
-The main theorem remains open in this repository. The fixed-form route still needs a lower bound for the genus main term and a power saving for the error in the representation count. The official Left to Solve checker has yet to accept the target. [Moroz's fixed-form proof](https://www.numdam.org/book-part/AST_1992__209__275_0/) · [Iwaniec's coefficient estimate](https://doi.org/10.1007/BF01389423) · [Blomer's ternary estimates](https://www.impan.pl/shop/en/publication/transaction/download/product/83021)
+Formalization of the target theorem is in progress. The fixed-form route still needs a lower bound for the genus main term and a power saving for the error in the representation count. The official Left to Solve checker has yet to accept the target. [Moroz's fixed-form proof](https://www.numdam.org/book-part/AST_1992__209__275_0/) · [Iwaniec's coefficient estimate](https://doi.org/10.1007/BF01389423) · [Blomer's ternary estimates](https://www.impan.pl/shop/en/publication/transaction/download/product/83021)
 
 ## Reproduce the checks
 
