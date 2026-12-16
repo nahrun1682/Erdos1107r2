@@ -10,13 +10,13 @@ Lean formalization of the theorem that every sufficiently large natural number i
 | `SphereReduction` | A reduction of the two fixed-form cases to three squares with one coordinate divisible by 25. |
 | `SalieSum`, `OddSalieSum`, `SalieJacobi`, `SalieRootFactors`, `GaussQuadPinned`, `SalieDiagonal` | Exact diagonal Salié formula for every odd modulus coprime to the diagonal argument, with the sum indexed by ordered coprime factor pairs. |
 | `InverseSumCompletion` | A logarithmic loss for finite Fourier completion of interval inverse sums given a bound for the complete nonzero frequencies. |
-| `PrimeAverageCauchy` | The Cauchy–Schwarz bound that reduces the squared prime average to equal-prime and distinct-prime correlations. |
+| `PrimeAverageCauchy` | A Cauchy–Schwarz bound for the prime average on a rectangle in terms of its equal-prime and distinct-prime correlations and their one-variable slice bounds. |
 | `InverseSumCRT`, `HalfWeightInverseSum` | The coprime factorization of a half-integral-weight Kloosterman sum into its odd-modulus Salié factor and its factor at the modulus divisible by four. |
 | `HalfWeightDiagonal`, `BilinearInversePhase`, `FactorPairReciprocity`, `PrimeCorrelationCompletion` | An exact expansion of the diagonal sum over coprime factor pairs, a reciprocity identity that isolates an inverse phase, and logarithmic Fourier completion for correlations between two dilations. |
 | `KloostermanCompletionBound`, `SmoothInverseWeight` | A concrete $q^{3/4}$ bound with a gcd factor and a logarithmic loss for incomplete correlations after subtracting the complete mean, and partial summation for the smooth inverse weight. |
 | `RamanujanMean`, `BilinearCorrelationBound` | The exact Möbius formula for the complete mean and an explicit incomplete correlation bound including that mean and the reciprocal weight. |
 | `CorrelationFrequencyGCD`, `BilinearPrimeRows`, `ReverseCorrelationPhase` | The gcd bound and full interval estimate for the first completion, and the common-modulus frequency identity for the second. |
-| `PrimeAverageCauchy` | A bound for the prime average on a rectangle in terms of uniform estimates on its one-variable correlation sums. |
+| `JacobiFourierCRT`, `JacobiProgression` | Square-root Fourier bounds and vanishing mean for Jacobi symbols at odd squarefree moduli, and the resulting logarithmic bound for incomplete sums in coprime progressions. |
 
 Formalization of the target theorem is in progress. The fixed-form route still needs a lower bound for the genus main term and a power saving for the error in the representation count. The official Left to Solve checker has yet to accept the target. [Moroz's fixed-form proof](https://www.numdam.org/book-part/AST_1992__209__275_0/) · [Iwaniec's coefficient estimate](https://doi.org/10.1007/BF01389423) · [Blomer's ternary estimates](https://www.impan.pl/shop/en/publication/transaction/download/product/83021)
 

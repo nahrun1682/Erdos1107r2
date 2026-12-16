@@ -140,18 +140,12 @@ theorem dft_inversePhase {q : ℕ} [NeZero q] (m k : ZMod q) :
   congr 1
   ring
 
-/-- Incomplete inverse sum after removing its complete-period contribution.
-The remaining right-hand side is ready for a bound on complete Kloosterman sums. -/
-theorem incompleteInverse_remainder_bound {q : ℕ} [NeZero q] (X : ℕ) (m : ZMod q) :
-    ‖(∑ x ∈ Finset.range X, inversePhase m (x : ZMod q)) -
-      (X : ℂ) / q * completeKloosterman m 0‖ ≤
-      ∑ k ∈ Finset.univ.erase (0 : ZMod q), ‖completeKloosterman m (-k)‖ / (2 * |(k.valMinAbs : ℝ)|) := by
+/-- A periodic sum after removing its complete mean, bounded by its nonzero Fourier coefficients. -/
+theorem incompletePeriodic_remainder_bound {q : ℕ} [NeZero q] (X : ℕ) (f : ZMod q → ℂ) :
+    ‖(∑ x ∈ Finset.range X, f (x : ZMod q)) - (X : ℂ) / q * (∑ x : ZMod q, f x)‖ ≤
+      ∑ k ∈ Finset.univ.erase (0 : ZMod q), ‖𝓕 f k‖ / (2 * |(k.valMinAbs : ℝ)|) := by
   classical
-  have hz : (∑ x : ZMod q, inversePhase m x) = completeKloosterman m 0 := by
-    rw [← ZMod.dft_apply_zero]
-    simpa only [neg_zero] using dft_inversePhase m 0
-  rw [← hz, interval_completion, norm_mul, norm_inv, Complex.norm_natCast]
-  simp_rw [dft_inversePhase]
+  rw [interval_completion, norm_mul, norm_inv, Complex.norm_natCast]
   apply (mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by positivity)).trans
   rw [Finset.mul_sum]
   apply Finset.sum_le_sum
@@ -159,9 +153,20 @@ theorem incompleteInverse_remainder_bound {q : ℕ} [NeZero q] (X : ℕ) (m : ZM
   rw [norm_mul]
   have hq : (q : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne q
   have hweight := mul_le_mul_of_nonneg_right
-    (norm_intervalFourier_le X (Finset.ne_of_mem_erase hk)) (norm_nonneg (completeKloosterman m (-k)))
+    (norm_intervalFourier_le X (Finset.ne_of_mem_erase hk)) (norm_nonneg (𝓕 f k))
   refine (mul_le_mul_of_nonneg_left hweight (by positivity)).trans_eq ?_
   field_simp
+
+private theorem sum_inversePhase {q : ℕ} [NeZero q] (m : ZMod q) :
+    (∑ x : ZMod q, inversePhase m x) = completeKloosterman m 0 := by
+  rw [← ZMod.dft_apply_zero, dft_inversePhase, neg_zero]
+
+/-- Incomplete inverse sum after removing its complete-period contribution. -/
+theorem incompleteInverse_remainder_bound {q : ℕ} [NeZero q] (X : ℕ) (m : ZMod q) :
+    ‖(∑ x ∈ Finset.range X, inversePhase m (x : ZMod q)) -
+      (X : ℂ) / q * completeKloosterman m 0‖ ≤
+      ∑ k ∈ Finset.univ.erase (0 : ZMod q), ‖completeKloosterman m (-k)‖ / (2 * |(k.valMinAbs : ℝ)|) := by
+  simpa only [sum_inversePhase, dft_inversePhase] using incompletePeriodic_remainder_bound X (inversePhase m)
 
 #print axioms dft_inversePhase
 #print axioms incompleteInverse_remainder_bound
@@ -220,13 +225,13 @@ theorem reciprocalFrequencyMass_le {q : ℕ} [NeZero q] :
     _ ≤ 2 * (1 + Real.log q) := mul_le_mul_of_nonneg_left (harmonic_le_one_add_log q) (by norm_num)
 
 /-- Fourier completion loses at most `1 + log q` from a uniform bound on
-complete nonzero-frequency Kloosterman sums. -/
-theorem incompleteInverse_le_log {q : ℕ} [NeZero q] (X : ℕ) (m : ZMod q) (B : ℝ) (hB : 0 ≤ B)
-    (hK : ∀ k : ZMod q, k ≠ 0 → ‖completeKloosterman m (-k)‖ ≤ B) :
-    ‖(∑ x ∈ Finset.range X, inversePhase m (x : ZMod q)) -
-      (X : ℂ) / q * completeKloosterman m 0‖ ≤ B * (1 + Real.log q) := by
+nonzero Fourier coefficients. -/
+theorem incompletePeriodic_le_log {q : ℕ} [NeZero q] (X : ℕ) (f : ZMod q → ℂ) (B : ℝ) (hB : 0 ≤ B)
+    (hK : ∀ k : ZMod q, k ≠ 0 → ‖𝓕 f k‖ ≤ B) :
+    ‖(∑ x ∈ Finset.range X, f (x : ZMod q)) - (X : ℂ) / q * (∑ x : ZMod q, f x)‖ ≤
+      B * (1 + Real.log q) := by
   classical
-  refine (incompleteInverse_remainder_bound X m).trans ?_
+  refine (incompletePeriodic_remainder_bound X f).trans ?_
   calc
     _ ≤ ∑ k ∈ Finset.univ.erase (0 : ZMod q), (B / 2) * (|(k.valMinAbs : ℝ)|)⁻¹ := by
       apply Finset.sum_le_sum
@@ -241,6 +246,15 @@ theorem incompleteInverse_le_log {q : ℕ} [NeZero q] (X : ℕ) (m : ZMod q) (B 
       mul_le_mul_of_nonneg_left reciprocalFrequencyMass_le (by positivity)
     _ = _ := by ring
 
+/-- Logarithmic completion with the nonzero coefficients expressed as Kloosterman sums. -/
+theorem incompleteInverse_le_log {q : ℕ} [NeZero q] (X : ℕ) (m : ZMod q) (B : ℝ) (hB : 0 ≤ B)
+    (hK : ∀ k : ZMod q, k ≠ 0 → ‖completeKloosterman m (-k)‖ ≤ B) :
+    ‖(∑ x ∈ Finset.range X, inversePhase m (x : ZMod q)) -
+      (X : ℂ) / q * completeKloosterman m 0‖ ≤ B * (1 + Real.log q) := by
+  rw [← sum_inversePhase]
+  exact incompletePeriodic_le_log X (inversePhase m) B hB (by simpa only [dft_inversePhase] using hK)
+
+#print axioms incompletePeriodic_le_log
 #print axioms incompleteInverse_le_log
 
 end Erdos1107Research
