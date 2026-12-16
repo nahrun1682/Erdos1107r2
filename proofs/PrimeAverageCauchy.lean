@@ -1,6 +1,7 @@
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Complex.BigOperators
 import Mathlib.Tactic.Ring
 
@@ -166,5 +167,47 @@ theorem sum_norm_rows_le_of_rectangle_correlations {ι α β : Type*} [Decidable
   exact Real.le_sqrt_of_sq_le hs
 
 #print axioms sum_norm_rows_le_of_rectangle_correlations
+
+/-- A power saving for the prime average from a lower bound for the prime
+count and the middle-range section estimate. -/
+theorem sum_norm_rows_power_saving {ι α β : Type*} [DecidableEq ι]
+    (P : Finset ι) (S : Finset α) (T : Finset β) (K : ι → α × β → ℂ)
+    {n A C : ℝ} (hn : 1 ≤ n) (hA : 0 < A) (hC : 0 ≤ C)
+    (hP : A * n ^ ((1 : ℝ) / 200) ≤ (P.card : ℝ))
+    (hK : ∀ p ∈ P, ∀ x ∈ S ×ˢ T, ‖K p x‖ ≤ 1)
+    (hrow : ∀ p ∈ P, ∀ q ∈ P.erase p, ∀ y ∈ T,
+      ‖∑ x ∈ S, K p (x, y) * conj (K q (x, y))‖ ≤
+        (S.card : ℝ) * (C * n ^ (-(1 : ℝ) / 50))) :
+    (∑ p ∈ P, ‖∑ x ∈ S ×ˢ T, K p x‖) ≤
+      ((S ×ˢ T).card : ℝ) * (P.card : ℝ) * Real.sqrt (A⁻¹ + C) * n ^ (-(1 : ℝ) / 400) := by
+  have hnpos : 0 < n := zero_lt_one.trans_le hn
+  have hpowpos : 0 < n ^ ((1 : ℝ) / 200) := Real.rpow_pos_of_pos hnpos _
+  have hp : 0 < (P.card : ℝ) := (mul_pos hA hpowpos).trans_le hP
+  let ε := C * n ^ (-(1 : ℝ) / 50)
+  let δ := n ^ (-(1 : ℝ) / 200)
+  have hp' : (P.card : ℝ)⁻¹ ≤ A⁻¹ * δ := by
+    have hi := (inv_le_inv₀ hp (mul_pos hA hpowpos)).mpr hP
+    rw [mul_inv] at hi
+    simpa only [δ, show -(1 : ℝ) / 200 = -((1 : ℝ) / 200) by ring, Real.rpow_neg hnpos.le] using hi
+  have hε : ε ≤ C * δ :=
+    mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hn (by norm_num)) hC
+  have hsum : (P.card : ℝ)⁻¹ + ε ≤ (A⁻¹ + C) * δ := by
+    rw [add_mul]
+    exact add_le_add hp' hε
+  have hsqrt : Real.sqrt δ = n ^ (-(1 : ℝ) / 400) := by
+    unfold δ
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hnpos.le]
+    norm_num
+  have hbase := sum_norm_rows_le_of_rectangle_correlations P S T K ε (by unfold ε; positivity) hK hrow
+  refine hbase.trans ?_
+  rw [show (P.card : ℝ) + (P.card : ℝ) ^ 2 * ε =
+      (P.card : ℝ) ^ 2 * ((P.card : ℝ)⁻¹ + ε) by field_simp,
+    Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hp.le, ← mul_assoc]
+  calc
+    _ ≤ (((S ×ˢ T).card : ℝ) * (P.card : ℝ)) * Real.sqrt ((A⁻¹ + C) * δ) :=
+      mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hsum) (by positivity)
+    _ = _ := by rw [Real.sqrt_mul (by positivity), hsqrt]; ring
+
+#print axioms sum_norm_rows_power_saving
 
 end Erdos1107Research

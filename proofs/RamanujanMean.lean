@@ -61,24 +61,28 @@ private theorem stdAddChar_sum_multiples {q d : ℕ} [NeZero q] (hd : d ∣ q) (
       · have hz : (c.val : ZMod m) ≠ 0 := (ZMod.natCast_eq_zero_iff _ _).not.mpr h
         rw [if_neg hz, if_neg h, Nat.cast_zero]
 
-private theorem sum_moebius_dvd_condition {q : ℕ} [NeZero q] (x : ZMod q) :
-    (∑ d ∈ q.divisors, if d ∣ x.val then (μ d : ℂ) else 0) = if IsUnit x then 1 else 0 := by
+/-- The inclusion-exclusion indicator for an integer coprime to a fixed modulus. -/
+theorem sum_moebius_coprime_indicator {q : ℕ} [NeZero q] (a : ℕ) :
+    (∑ d ∈ q.divisors, if d ∣ a then (μ d : ℂ) else 0) = if a.Coprime q then 1 else 0 := by
   classical
-  let g := x.val.gcd q
-  have hg : g ≠ 0 := (Nat.gcd_pos_of_pos_right x.val (NeZero.pos q)).ne'
-  have hfilter : q.divisors.filter (fun d => d ∣ x.val) = g.divisors := by
+  let g := a.gcd q
+  have hg : g ≠ 0 := (Nat.gcd_pos_of_pos_right a (NeZero.pos q)).ne'
+  have hfilter : q.divisors.filter (fun d => d ∣ a) = g.divisors := by
     ext d
     simp only [Finset.mem_filter, Nat.mem_divisors]
     exact ⟨fun h => ⟨Nat.dvd_gcd h.2 h.1.1, hg⟩,
       fun h => ⟨⟨h.1.trans (Nat.gcd_dvd_right _ _), NeZero.ne q⟩, h.1.trans (Nat.gcd_dvd_left _ _)⟩⟩
-  have hu : IsUnit x ↔ g = 1 := by
-    simpa only [ZMod.natCast_zmod_val] using (ZMod.isUnit_iff_coprime x.val q)
   have hμ : (∑ d ∈ g.divisors, (μ d : ℂ)) = if g = 1 then 1 else 0 := by
     change (∑ d ∈ g.divisors, (μ : ArithmeticFunction ℂ) d) = _
     rw [← ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.coe_moebius_mul_coe_zeta,
       ArithmeticFunction.one_apply]
   rw [← Finset.sum_filter, hfilter, hμ]
-  simp only [hu]
+
+private theorem sum_moebius_dvd_condition {q : ℕ} [NeZero q] (x : ZMod q) :
+    (∑ d ∈ q.divisors, if d ∣ x.val then (μ d : ℂ) else 0) = if IsUnit x then 1 else 0 := by
+  have hu : IsUnit x ↔ x.val.Coprime q := by
+    simpa only [ZMod.natCast_zmod_val] using (ZMod.isUnit_iff_coprime x.val q)
+  simp only [sum_moebius_coprime_indicator, hu]
 
 /-- The zero-frequency complete Kloosterman sum is the Ramanujan sum.
 This formula keeps each divisor term with the Möbius sign of its complementary divisor. -/

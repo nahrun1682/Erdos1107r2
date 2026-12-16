@@ -17,14 +17,7 @@ private theorem bilinearPrimeRow_mul_conj {q : ℕ} [NeZero q] (c : ZMod q)
       (inversePhase c ((a : ZMod q) * (p₁ : ZMod q)) *
         conj (inversePhase c ((a : ZMod q) * (p₂ : ZMod q)))) *
       Complex.exp (Complex.I * (((κ₁ - κ₂) / a : ℝ) : ℂ)) := by
-  have h_exp : Complex.exp (Complex.I * ((κ₁ / a : ℝ) : ℂ)) *
-      conj (Complex.exp (Complex.I * ((κ₂ / a : ℝ) : ℂ))) =
-      Complex.exp (Complex.I * (((κ₁ - κ₂) / a : ℝ) : ℂ)) := by
-    rw [← Complex.exp_conj, map_mul, Complex.conj_I, Complex.conj_ofReal, ← Complex.exp_add]
-    congr 1
-    rw [sub_div, Complex.ofReal_sub]
-    ring
-  simp only [bilinearPrimeRow, map_mul, ← h_exp]
+  simp only [bilinearPrimeRow, map_mul, ← exp_inverse_mul_conj κ₁ κ₂ a]
   ring
 
 /-- The explicit correlation bound for the completion in the variable a.

@@ -4,7 +4,17 @@ import Mathlib.Tactic.Ring
 
 namespace Erdos1107Research
 
-open scoped BigOperators
+open scoped BigOperators ComplexConjugate
+
+/-- The product of two reciprocal weights in a correlation. -/
+theorem exp_inverse_mul_conj (κ₁ κ₂ a : ℝ) :
+    Complex.exp (Complex.I * ((κ₁ / a : ℝ) : ℂ)) *
+      conj (Complex.exp (Complex.I * ((κ₂ / a : ℝ) : ℂ))) =
+      Complex.exp (Complex.I * (((κ₁ - κ₂) / a : ℝ) : ℂ)) := by
+  rw [← Complex.exp_conj, map_mul, Complex.conj_I, Complex.conj_ofReal, ← Complex.exp_add]
+  congr 1
+  rw [sub_div, Complex.ofReal_sub]
+  ring
 
 private theorem partial_summation_range (f g : ℕ → ℂ) (N : ℕ) :
     (∑ x ∈ Finset.range N, f x * g x) =

@@ -81,4 +81,24 @@ theorem halfWeightInverseSum_crt {q r : ℕ} [NeZero q] [NeZero r] [NeZero (q * 
 
 #print axioms halfWeightInverseSum_crt
 
+/-- The half-weight sum at the residual modulus has the trivial unit-count bound. -/
+theorem norm_halfWeightInverseSum_le_modulus (j r : ℕ) [NeZero r] (a b : ZMod r) :
+    ‖halfWeightInverseSum j r a b‖ ≤ (r : ℝ) := by
+  unfold halfWeightInverseSum twistedInverseSum
+  refine (norm_sum_le _ _).trans ?_
+  calc
+    _ ≤ ∑ _u : (ZMod r)ˣ, (1 : ℝ) := by
+      apply Finset.sum_le_sum
+      intro u _
+      rw [norm_mul, ZMod.stdAddChar_apply, Circle.norm_coe, mul_one]
+      have hJ : ‖(jacobiSym r (u : ZMod r).val : ℂ)‖ ≤ 1 := by
+        rcases jacobiSym.trichotomy (r : ℤ) (u : ZMod r).val with h | h | h <;> simp [h]
+      unfold halfWeightFactor
+      rw [norm_mul, norm_pow]
+      split_ifs <;> simpa only [norm_one, norm_neg, Complex.norm_I, one_pow, mul_one] using hJ
+    _ = (Nat.totient r : ℝ) := by simp [ZMod.card_units_eq_totient]
+    _ ≤ _ := by exact_mod_cast Nat.totient_le r
+
+#print axioms norm_halfWeightInverseSum_le_modulus
+
 end Erdos1107Research

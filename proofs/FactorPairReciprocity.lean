@@ -3,7 +3,7 @@ import SalieRootFactors
 
 namespace Erdos1107Research
 
-private lemma chineseRemainder_val {a b : ℕ} [NeZero (a * b)] (h : a.Coprime b)
+lemma chineseRemainder_val {a b : ℕ} [NeZero (a * b)] (h : a.Coprime b)
     (z : ZMod (a * b)) :
     ZMod.chineseRemainder h z = ((z.val : ZMod a), (z.val : ZMod b)) := by
   calc
@@ -11,7 +11,7 @@ private lemma chineseRemainder_val {a b : ℕ} [NeZero (a * b)] (h : a.Coprime b
       congrArg _ (ZMod.natCast_zmod_val z).symm
     _ = _ := map_natCast _ _
 
-private lemma signedCrtRoot_eq {a b : ℕ} [NeZero (a * b)] (h : a.Coprime b) :
+lemma signedCrtRoot_eq {a b : ℕ} [NeZero (a * b)] (h : a.Coprime b) :
     ZMod.chineseRemainder h (signedCrtRoot (a * b) a b h) = (1, -1) := by
   rw [chineseRemainder_val]
   exact Prod.ext (signedCrtRoot_spec h rfl).2.1 (signedCrtRoot_spec h rfl).2.2
@@ -46,7 +46,7 @@ private lemma ternaryCrtResidue_assoc {a b r : ℕ}
     exact Prod.ext ha hb
   · exact hr
 
-private lemma stdAddChar_modulus_congr {m n : ℕ} [NeZero m] [NeZero n] (h : m = n) (x : ZMod m) :
+lemma stdAddChar_modulus_congr {m n : ℕ} [NeZero m] [NeZero n] (h : m = n) (x : ZMod m) :
     ZMod.stdAddChar (ZMod.ringEquivCongr h x) = ZMod.stdAddChar x := by
   subst n
   rw [ZMod.ringEquivCongr_refl_apply]

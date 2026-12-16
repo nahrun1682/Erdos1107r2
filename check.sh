@@ -21,7 +21,8 @@ lake env bash -eu -c '
       FactorPairReciprocity PrimeCorrelationCompletion TaylorKloosterman KloostermanCompletionBound \
       SmoothInverseWeight RamanujanMean CorrelationFrequencyGCD BilinearCorrelationBound \
       BilinearPrimeRows ReverseCorrelationPhase JacobiFourierCRT JacobiProgression \
-      ShortSideProgressions ShortSideBilinearPhase; do
+      ShortSideProgressions ShortSideBilinearPhase CoprimeIntervalSum CoprimeInverseWeight \
+      ReverseCorrelationBound ReverseFactorPair MiddleRangePower; do
     lean -j1 --root="$src" -o "$build/$module.olean" "$src/$module.lean"
   done
 ' check.sh "$src" "$build"
