@@ -1,5 +1,6 @@
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Data.Complex.BigOperators
 import Mathlib.Tactic.Ring
 
@@ -122,5 +123,48 @@ theorem sum_norm_rows_sq_le_offdiag {α β : Type*} [DecidableEq α]
     _ = _ := by simp only [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
 
 #print axioms sum_norm_rows_sq_le_offdiag
+
+/-- Apply the prime average to a rectangle. A uniform bound for the correlation
+on each slice yields the off-diagonal saving for the whole rectangle. -/
+theorem sum_norm_rows_le_of_rectangle_correlations {ι α β : Type*} [DecidableEq ι]
+    (P : Finset ι) (S : Finset α) (T : Finset β) (K : ι → α × β → ℂ)
+    (ε : ℝ) (hε : 0 ≤ ε)
+    (hK : ∀ p ∈ P, ∀ x ∈ S ×ˢ T, ‖K p x‖ ≤ 1)
+    (hrow : ∀ p ∈ P, ∀ q ∈ P.erase p, ∀ y ∈ T,
+      ‖∑ x ∈ S, K p (x, y) * conj (K q (x, y))‖ ≤ (S.card : ℝ) * ε) :
+    (∑ p ∈ P, ‖∑ x ∈ S ×ˢ T, K p x‖) ≤
+      ((S ×ˢ T).card : ℝ) * Real.sqrt ((P.card : ℝ) + (P.card : ℝ) ^ 2 * ε) := by
+  let R := S ×ˢ T
+  have hR : (R.card : ℝ) = (T.card : ℝ) * (S.card : ℝ) := by simp [R, Finset.card_product, mul_comm]
+  have hcor (p : ι) (hp : p ∈ P) (q : ι) (hq : q ∈ P.erase p) :
+      ‖rowCorrelation R K p q‖ ≤ (R.card : ℝ) * ε := by
+    change ‖∑ z ∈ S ×ˢ T, K p z * conj (K q z)‖ ≤ _
+    rw [Finset.sum_product, Finset.sum_comm]
+    refine (norm_sum_le _ _).trans ?_
+    calc
+      _ ≤ ∑ y ∈ T, (S.card : ℝ) * ε := Finset.sum_le_sum fun y hy => hrow p hp q hq y hy
+      _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, hR, mul_assoc]
+  have htotal : (∑ p ∈ P, ∑ q ∈ P.erase p, ‖rowCorrelation R K p q‖) ≤
+      (P.card : ℝ) ^ 2 * ((R.card : ℝ) * ε) := by
+    calc
+      _ ≤ ∑ p ∈ P, (P.card : ℝ) * ((R.card : ℝ) * ε) := by
+        apply Finset.sum_le_sum
+        intro p hp
+        refine (Finset.sum_le_sum fun q hq => hcor p hp q hq).trans ?_
+        rw [Finset.sum_const, nsmul_eq_mul]
+        exact mul_le_mul_of_nonneg_right (by exact_mod_cast Finset.card_erase_le) (by positivity)
+      _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]; ring
+  have hs : (∑ p ∈ P, ‖∑ x ∈ R, K p x‖) ^ 2 ≤
+      (R.card : ℝ) ^ 2 * ((P.card : ℝ) + (P.card : ℝ) ^ 2 * ε) := by
+    refine (sum_norm_rows_sq_le_offdiag P R K hK).trans ?_
+    calc
+      _ ≤ (R.card : ℝ) * ((P.card : ℝ) * R.card + (P.card : ℝ) ^ 2 * ((R.card : ℝ) * ε)) :=
+        mul_le_mul_of_nonneg_left (add_le_add (le_refl _) htotal) (by positivity)
+      _ = _ := by ring
+  change (∑ p ∈ P, ‖∑ x ∈ R, K p x‖) ≤ _
+  rw [← Real.sqrt_sq (show 0 ≤ (R.card : ℝ) by positivity), ← Real.sqrt_mul (by positivity)]
+  exact Real.le_sqrt_of_sq_le hs
+
+#print axioms sum_norm_rows_le_of_rectangle_correlations
 
 end Erdos1107Research
